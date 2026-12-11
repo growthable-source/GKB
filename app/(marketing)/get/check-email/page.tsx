@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import { readSignupToken } from '@/lib/signup/session'
 import { findSignupByToken } from '@/lib/signup/repository'
+import { resendConfirmation } from '../actions'
+import { ResendForm } from '@/components/marketing/resend-form'
 
 export const metadata = { title: 'Check your email — Growthable' }
 
@@ -26,6 +28,25 @@ export default async function CheckEmailPage() {
         Nothing is lost if you close this tab — your answers and your branding are saved, and the
         address is held for you.
       </p>
+
+      <div className="mt-2 flex flex-col gap-3 border-t border-[color:var(--mk-rule)] pt-5">
+        <p className="text-sm text-[color:var(--mk-ink-soft)]">
+          Nothing after a few minutes? Check spam, and ask your IT team whether a mail filter is
+          holding an email from news.growthable.io.
+        </p>
+        <ResendForm action={resendConfirmation} />
+        <p className="text-sm text-[color:var(--mk-ink-faint)]">
+          Wrong address?{' '}
+          <a href="/get/details" className="underline underline-offset-4">
+            Start again with another email
+          </a>
+          . Already confirmed?{' '}
+          <a href="/login" className="underline underline-offset-4">
+            Sign in instead
+          </a>
+          .
+        </p>
+      </div>
     </main>
   )
 }

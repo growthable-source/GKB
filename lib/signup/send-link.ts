@@ -85,6 +85,9 @@ export async function sendConfirmationLink(
   })
 
   if (error || !data?.properties?.hashed_token) {
+    console.error(
+      `[signup] confirmation link FAILED to generate for ${signup.email}: ${error?.message ?? 'no token returned'}`,
+    )
     return { ok: false, error: `We could not create your sign-in link: ${error?.message}` }
   }
 
@@ -109,7 +112,7 @@ export async function sendConfirmationLink(
     })
   } catch (sendError) {
     const detail = sendError instanceof Error ? sendError.message : 'unknown error'
-    console.error(`Confirmation email failed for ${signup.email}: ${detail}`)
+    console.error(`[signup] confirmation email FAILED to send to ${signup.email}: ${detail}`)
     return { ok: false, error: 'We could not send your confirmation email. Try again in a moment.' }
   }
 
