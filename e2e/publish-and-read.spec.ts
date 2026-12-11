@@ -30,6 +30,9 @@ async function signIn(page: import('@playwright/test').Page) {
   // The email links to Supabase's configured site_url, which may not be the e2e port — navigate by path so it resolves against baseURL.
   const url = new URL(link!.replace(/&amp;/g, '&'))
   await page.goto(url.pathname + url.search)
+  // The link opens a one-button page; the token is only spent on the press.
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.waitForURL((u) => !u.pathname.startsWith('/auth/confirm'))
 }
 
 test('an author publishes an article and a reader finds it', async ({ page }) => {
