@@ -134,3 +134,29 @@ export async function submitBuild(
 
   redirect('/get/check-email')
 }
+
+export type ResendState = { error?: string; sent?: boolean }
+
+/**
+ * "Send it again" on /get/check-email.
+ *
+ * The confirmation email is the only door into a new help centre, and a work
+ * mail filter can hold it without the person ever seeing a bounce. Before this
+ * the page had no way forward but starting over. Same send path and the same
+ * 60-second cooldown as the first send, so it cannot be looped to flood an
+ * inbox. A new link replaces the old one, so the page says to use the newest.
+ */
+export async function resendConfirmation(
+  _prev: ResendState | null,
+  _formData: FormData,
+): Promise<ResendState> {
+  const token = await readSignupToken()
+  const signup = token ? await findSignupByToken(token) : null
+  if (!signup) redirect('/get/details')
+  if (signup.claimed_at) redirect('/dashboard')
+  if (!signup.center_slug) redirect('/get/build')
+
+  const sent = await sendConfirmationLink(signup, await requestOrigin())
+  if (!sent.ok) return { error: sent.error }
+  return { sent: true }
+}
